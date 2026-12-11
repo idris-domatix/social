@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Domatix <https://www.domatix.cloud>
+     License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="social_statistics_dashboard_action" model="ir.actions.client">
+        <field name="name">Statistics</field>
+        <field name="tag">social_statistics_dashboard</field>
+    </record>
+
+    <record id="social_media_base.social_statistics_menu" model="ir.ui.menu">
+        <field name="action" ref="social_statistics_dashboard_action" />
+    </record>
+</odoo>
