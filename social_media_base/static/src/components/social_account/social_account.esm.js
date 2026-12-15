@@ -1,4 +1,6 @@
 import {Component, onWillStart, onWillUpdateProps, useState} from "@odoo/owl";
+import {_t} from "@web/core/l10n/translation";
+import {deserializeDateTime} from "@web/core/l10n/dates";
 import {formatFloat} from "@web/views/fields/formatters";
 import {useBus} from "@web/core/utils/hooks";
 
@@ -99,5 +101,25 @@ export class SocialAccount extends Component {
      */
     formatEngagement(value) {
         return `${formatFloat((value || 0) * 100, {digits: [16, 2]})} %`;
+    }
+
+    /**
+     * When the figures of the account were last read, in relative terms.
+     *
+     * Dates come from the search as ``YYYY-MM-DD HH:MM:SS`` in UTC, which is
+     * the format the database keeps.
+     *
+     * @param {String} value
+     * @returns {String}
+     */
+    lastUpdateLabel(value) {
+        if (!value) {
+            return "";
+        }
+        const date = deserializeDateTime(value);
+        if (!date.isValid) {
+            return "";
+        }
+        return _t("Updated %(time)s", {time: date.toRelative()});
     }
 }

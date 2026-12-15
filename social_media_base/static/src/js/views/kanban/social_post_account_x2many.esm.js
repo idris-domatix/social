@@ -11,6 +11,7 @@ export class SocialPostAccountRecord extends SocialPostAccountMixin(KanbanRecord
     setup() {
         super.setup();
         this.bindShowAllImages();
+        this.bindComments();
     }
 }
 

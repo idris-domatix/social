@@ -1,6 +1,7 @@
 # Copyright 2026 Binhex <https://www.binhex.cloud>
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+import json
 import logging
 from datetime import timedelta
 
@@ -37,6 +38,7 @@ class SocialPost(models.Model):
     _description = "Content to Publish on Social Media"
 
     account_ids = fields.Many2many("social.account", required=True, ondelete="restrict")
+    account_chips = fields.Char(compute="_compute_account_chips")
     active = fields.Boolean(default=True)
     user_id = fields.Many2one(
         "res.users",
@@ -59,16 +61,18 @@ class SocialPost(models.Model):
         required=True,
         default="now",
         tracking=True,
+        copy=False,
     )
     send_post_date = fields.Datetime(
         string="Schedule date",
         compute="_compute_send_post_date",
         store=True,
         readonly=False,
+        copy=False,
         help="Date the post is sent to the social media. Switching to "
         "'Schedule' proposes one hour from now, and it can be changed.",
     )
-    published_date = fields.Datetime(tracking=True)
+    published_date = fields.Datetime(tracking=True, copy=False)
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -80,8 +84,9 @@ class SocialPost(models.Model):
         ],
         default="draft",
         tracking=True,
+        copy=False,
     )
-    post_account_ids = fields.One2many("social.post.account", "post_id")
+    post_account_ids = fields.One2many("social.post.account", "post_id", copy=False)
     count_post_likes = fields.Integer(
         compute="_compute_post_statistics", default=0, string="Likes"
     )
@@ -127,7 +132,7 @@ class SocialPost(models.Model):
         column2="video_id",
         ondelete="restrict",
     )
-    post_preview = fields.Html(compute="_compute_post_preview", store=True)
+    post_preview = fields.Html(compute="_compute_post_preview")
     message_info = fields.Text(
         compute="_compute_post_check_messages",
         help="What a social media of the post is going to publish differently "
@@ -648,6 +653,27 @@ class SocialPost(models.Model):
         return (
             render_template if render_template else self.env._("No preview available")
         )
+
+    @api.depends("account_ids.name", "account_ids.media_id")
+    def _compute_account_chips(self):
+        """The avatars and network badges the cards draw, as plain JSON.
+
+        The kanban only receives the identifiers of the accounts; the avatar
+        and the badge are read from the records themselves when the card is
+        drawn.
+        """
+        for post in self:
+            post.account_chips = json.dumps(
+                [
+                    {
+                        "id": account.id,
+                        "name": account.name,
+                        "media_id": account.media_id.id,
+                        "media_type": account.media_id.media_type,
+                    }
+                    for account in post.account_ids
+                ]
+            )
 
     @api.depends("account_ids.media_id", "message", "image_ids", "video_ids")
     def _compute_post_preview(self):

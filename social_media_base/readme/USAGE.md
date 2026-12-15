@@ -9,8 +9,10 @@ Posts on the dashboard.
   and a failed one never got there, so neither of them is listed: they are
   followed from the *Posts* menu, on the post they belong to, and the
   scheduled ones also in the calendar.
-- Posts that contain a video display a video indicator on their card, and
-  the posts kanban shows a *Video (N)* counter.
+- The card of a post previews its media: up to three images in a grid, and
+  the first frame of a video with a play button. The same preview is drawn on
+  the publications of the dashboard and on the post form, which redraws it as
+  the message and the media change.
 - Opening a single publication shows it read-only, with its account, its
   state, its message, its images, its videos and its statistics. A
   publication mirrors the social media, so nothing is written from there.
@@ -48,8 +50,10 @@ Posts on the dashboard.
   too. To keep the history, archive the post instead of deleting its
   publications.
 
-- The figures of an account card — impressions, interactions, engagement —
-  are added up when the dashboard opens, from the daily series of the account
+- The figures of an account card are the followers it reports, the posts it
+  has, and the engagement of those posts; the followers come from the
+  connector, because only the social media knows them. The engagement is
+  added up when the dashboard opens, from the daily series of the account
   when it has one and from the counters of its publications otherwise. It
   asks the social media for nothing, so opening the dashboard is free however
   many publications the account has.

@@ -410,7 +410,9 @@ media.</li>
 read the figures back and, when the social media allows it, manage the
 comments.</li>
 <li>Basic business structure.</li>
-<li>Dashboard of published posts with video and deletion indicators.</li>
+<li>Dashboard with one card per account — followers, posts and engagement
+— and a feed of the publications of every account, with the images and
+a preview of the video of each one.</li>
 <li>A <em>Campaigns</em> menu inside the application, so the Odoo marketing
 campaigns (<tt class="docutils literal">utm.campaign</tt>) can be managed without installing another
 marketing application. A post carries the campaign it belongs to, and
@@ -548,8 +550,10 @@ yet and a failed one never got there, so neither of them is listed:
 they are followed from the <em>Posts</em> menu, on the post they belong to,
 and the scheduled ones also in the calendar.</p>
 </li>
-<li><p class="first">Posts that contain a video display a video indicator on their card,
-and the posts kanban shows a <em>Video (N)</em> counter.</p>
+<li><p class="first">The card of a post previews its media: up to three images in a grid,
+and the first frame of a video with a play button. The same preview is
+drawn on the publications of the dashboard and on the post form, which
+redraws it as the message and the media change.</p>
 </li>
 <li><p class="first">Opening a single publication shows it read-only, with its account, its
 state, its message, its images, its videos and its statistics. A
@@ -597,8 +601,10 @@ media and in Odoo, and if it was the only publication of its post, the
 post is deleted too. To keep the history, archive the post instead of
 deleting its publications.</p>
 </li>
-<li><p class="first">The figures of an account card — impressions, interactions, engagement
-— are added up when the dashboard opens, from the daily series of the
+<li><p class="first">The figures of an account card are the followers it reports, the posts
+it has, and the engagement of those posts; the followers come from the
+connector, because only the social media knows them. The engagement is
+added up when the dashboard opens, from the daily series of the
 account when it has one and from the counters of its publications
 otherwise. It asks the social media for nothing, so opening the
 dashboard is free however many publications the account has.</p>

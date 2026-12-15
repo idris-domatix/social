@@ -1213,8 +1213,8 @@ class TestSocialPostBase(TestSocialMediaBaseCommon):
                 post_account._check_publishable()
         self.assertIn("over the limit", str(error.exception))
 
-    def test_post_preview_names_the_videos(self):
-        """A post carrying only a video used to preview no media at all."""
+    def test_post_preview_draws_the_videos(self):
+        """A post carrying only a video previews the video itself."""
         video = self.env["ir.attachment"].create(
             {
                 "name": "holidays.mp4",
@@ -1223,7 +1223,9 @@ class TestSocialPostBase(TestSocialMediaBaseCommon):
             }
         )
         self.social_post_id.write({"video_ids": [Command.set(video.ids)]})
-        self.assertIn("holidays.mp4", self.social_post_id.post_preview)
+        preview = self.social_post_id.post_preview
+        self.assertIn("o_social_post_video", preview)
+        self.assertIn(f"/web/content/{video.id}", preview)
 
     def test_post_preview_counts_the_medias_it_does_not_draw(self):
         """The card draws two medias, so it has to say how many are left."""
@@ -1250,8 +1252,8 @@ class TestSocialPostBase(TestSocialMediaBaseCommon):
         preview = post.post_preview
         self.assertIn("+1", preview)
         self.assertIn("+2", preview)
-        self.assertIn("video_0.mp4", preview)
-        self.assertNotIn("video_2.mp4", preview)
+        self.assertIn(f"/web/content/{videos[0].id}", preview)
+        self.assertNotIn(f"/web/content/{videos[2].id}", preview)
 
     def test_image_urls_carry_the_checksum_of_the_attachment(self):
         """The URL changes with the image so the browser may cache it."""
@@ -1371,8 +1373,8 @@ class TestSocialPostBase(TestSocialMediaBaseCommon):
         )
         self.social_post_id.write({"video_ids": [Command.set(video.ids)]})
         preview = self.social_post_id.post_preview
-        self.assertIn("&lt;script&gt;", preview)
         self.assertNotIn("<script>", preview)
+        self.assertIn(f"/web/content/{video.id}", preview)
 
     def test_image_urls_follow_the_upload_order(self):
         """``ir.attachment`` is ordered ``id desc``, the gallery is not."""
@@ -2409,6 +2411,41 @@ class TestSocialPostBase(TestSocialMediaBaseCommon):
         ):
             result = self.social_post_account_id.delete_comment("comment-1")
         self.assertEqual(result, {"success": True})
+
+    def test_the_cards_draw_the_accounts_as_chips(self):
+        """The cards draw the accounts with the network they belong to."""
+        other = self.SocialAccount.create(
+            {"name": "Second account", "media_id": self.social_media_id.id}
+        )
+        accounts = self.social_account_id | other
+        self.social_post_id.write({"account_ids": [Command.set(accounts.ids)]})
+        chips = json.loads(self.social_post_id.account_chips)
+        self.assertEqual({chip["id"] for chip in chips}, set(accounts.ids))
+        self.assertTrue(all(chip["name"] for chip in chips))
+
+    def test_copy_returns_a_draft_without_the_history(self):
+        post = self.SocialPost.create(
+            {
+                "message": "Original",
+                "account_ids": [Command.set(self.social_account_id.ids)],
+                "send_post": "schedule",
+                "send_post_date": fields.Datetime.now() + timedelta(hours=1),
+            }
+        )
+        copy = post.copy()
+        self.assertEqual(copy.state, "draft")
+        self.assertEqual(copy.send_post, "now")
+        self.assertFalse(copy.send_post_date)
+
+    def test_preview_falls_back_when_the_connector_template_is_missing(self):
+        post = self.SocialPost.create(
+            {
+                "message": "Preview",
+                "account_ids": [Command.set(self.social_account_id.ids)],
+            }
+        )
+        with self._fake_media_types(alpha=self.social_media_id):
+            self.assertTrue(post.post_preview)
 
 
 @tagged("post_install", "-at_install")

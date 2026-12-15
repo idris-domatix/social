@@ -32,7 +32,9 @@ Main features:
 - A module per social media builds on this one to publish the posts, read the
   figures back and, when the social media allows it, manage the comments.
 - Basic business structure.
-- Dashboard of published posts with video and deletion indicators.
+- Dashboard with one card per account — followers, posts and engagement —
+  and a feed of the publications of every account, with the images and a
+  preview of the video of each one.
 - A *Campaigns* menu inside the application, so the Odoo marketing campaigns
   (`utm.campaign`) can be managed without installing another marketing
   application. A post carries the campaign it belongs to, and the campaign
